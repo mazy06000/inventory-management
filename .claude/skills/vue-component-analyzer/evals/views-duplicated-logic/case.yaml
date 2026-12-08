@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: views-duplicated-logic
+expected_outcome: |
+  A cross-file reuse report naming each duplicated helper/boilerplate/template block, every file where it appears, and a proposed composable or component API, with no source files modified.
