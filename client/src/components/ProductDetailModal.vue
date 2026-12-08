@@ -147,8 +147,8 @@ const getStockBadgeClass = (stockLevel) => {
 
 .modal-container {
   background: white;
-  border-radius: 12px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
   max-width: 700px;
   width: 100%;
   max-height: 90vh;
@@ -169,7 +169,6 @@ const getStockBadgeClass = (stockLevel) => {
   font-size: 1.25rem;
   font-weight: 700;
   color: #0f172a;
-  letter-spacing: -0.025em;
 }
 
 .close-button {
@@ -208,8 +207,8 @@ const getStockBadgeClass = (stockLevel) => {
 .product-icon {
   width: 64px;
   height: 64px;
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-  border-radius: 12px;
+  background: var(--accent);
+  border-radius: var(--radius-lg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -240,8 +239,6 @@ const getStockBadgeClass = (stockLevel) => {
   border-radius: 6px;
   font-size: 0.875rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
   flex-shrink: 0;
 }
 
@@ -275,8 +272,6 @@ const getStockBadgeClass = (stockLevel) => {
 .info-label {
   font-size: 0.813rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: #64748b;
 }
 
@@ -298,7 +293,7 @@ const getStockBadgeClass = (stockLevel) => {
   padding: 0.625rem 1.25rem;
   background: #f1f5f9;
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   font-weight: 500;
   font-size: 0.875rem;
   color: #334155;

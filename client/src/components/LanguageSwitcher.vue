@@ -1,7 +1,8 @@
 <template>
-  <div class="language-switcher">
+  <div class="language-switcher" :class="{ 'is-collapsed': collapsed }">
     <button
       class="language-button"
+      :title="collapsed ? localeName : undefined"
       @click="toggleDropdown"
       @blur="handleBlur"
     >
@@ -58,6 +59,12 @@
 import { ref } from 'vue'
 import { useI18n } from '../composables/useI18n'
 
+// When the sidebar is collapsed to its icon rail, show only the globe icon
+// and open the menu beside the rail instead of above the button.
+defineProps({
+  collapsed: { type: Boolean, default: false }
+})
+
 const { currentLocale, setLocale, availableLocales, localeName } = useI18n()
 
 const isDropdownOpen = ref(false)
@@ -94,37 +101,45 @@ const selectLanguage = (locale) => {
 }
 
 .language-button {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.875rem;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  border: 1px solid var(--board-rule);
+  border-radius: var(--radius-md);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background var(--transition), border-color var(--transition);
   font-family: inherit;
-  font-size: 0.875rem;
-  color: #334155;
+  font-size: var(--text-base);
+  color: var(--board-text);
 }
 
 .language-button:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+  background: var(--board-deep);
+  border-color: var(--board-muted);
+}
+
+.language-button:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
 }
 
 .globe-icon {
-  color: #64748b;
+  color: var(--board-muted);
   flex-shrink: 0;
 }
 
 .language-label {
   font-weight: 500;
+  flex: 1;
+  text-align: left;
 }
 
 .chevron {
-  color: #64748b;
-  transition: transform 0.2s ease;
+  color: var(--board-muted);
+  transition: transform var(--transition);
   flex-shrink: 0;
 }
 
@@ -132,16 +147,17 @@ const selectLanguage = (locale) => {
   transform: rotate(180deg);
 }
 
+/* Sits at the bottom of the sidebar, so the menu opens upward */
 .dropdown-menu {
   position: absolute;
-  top: calc(100% + 0.5rem);
-  right: 0;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
   min-width: 160px;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  z-index: var(--z-dropdown);
   overflow: hidden;
 }
 
@@ -150,26 +166,26 @@ const selectLanguage = (locale) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   background: none;
   border: none;
   text-align: left;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background var(--transition);
   font-family: inherit;
-  font-size: 0.875rem;
+  font-size: var(--text-base);
   font-weight: 500;
-  color: #334155;
+  color: var(--text);
 }
 
 .dropdown-item:hover {
-  background: #f8fafc;
+  background: var(--bg-subtle);
 }
 
 .dropdown-item.active {
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .language-name {
@@ -177,7 +193,23 @@ const selectLanguage = (locale) => {
 }
 
 .check-icon {
-  color: #2563eb;
+  color: var(--accent);
   flex-shrink: 0;
+}
+
+/* Collapsed rail: icon-only trigger, menu anchored to the right edge of the rail */
+.is-collapsed .language-label,
+.is-collapsed .chevron {
+  display: none;
+}
+
+.is-collapsed .language-button {
+  justify-content: center;
+  padding: var(--space-2);
+}
+
+.is-collapsed .dropdown-menu {
+  bottom: 0;
+  left: calc(100% + 0.5rem);
 }
 </style>

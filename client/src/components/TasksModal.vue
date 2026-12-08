@@ -255,13 +255,13 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 2000;
 }
 
 .modal-container {
   background: white;
-  border-radius: 12px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
   width: 90%;
   max-width: 700px;
   max-height: 85vh;
@@ -325,7 +325,7 @@ export default {
   background: #f1f5f9;
   color: #475569;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -338,7 +338,7 @@ export default {
 /* Task Form */
 .task-form {
   background: #f8fafc;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   padding: 1.5rem;
   margin-bottom: 1.5rem;
 }
@@ -379,7 +379,7 @@ label {
 .task-select {
   padding: 0.75rem;
   border: 2px solid #e2e8f0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   font-size: 0.95rem;
   transition: border-color 0.2s ease;
   font-family: inherit;
@@ -398,10 +398,10 @@ label {
 
 .task-add-btn {
   padding: 0.75rem 1.75rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--board);
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.2s ease, opacity 0.2s ease;
@@ -410,7 +410,6 @@ label {
 }
 
 .task-add-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
 }
 
 .task-add-btn:disabled {
@@ -441,26 +440,14 @@ label {
 .task-item {
   background: white;
   border: 2px solid #e2e8f0;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   padding: 1rem 1.25rem;
   transition: all 0.2s ease;
 }
 
 .task-item:hover {
   border-color: #cbd5e1;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.task-item.priority-high {
-  border-left: 4px solid #dc2626;
-}
-
-.task-item.priority-medium {
-  border-left: 4px solid #f59e0b;
-}
-
-.task-item.priority-low {
-  border-left: 4px solid #2563eb;
+  box-shadow: none;
 }
 
 .task-item.completed {
@@ -508,7 +495,7 @@ label {
 .task-delete-btn {
   width: 28px;
   height: 28px;
-  background: #ef4444;
+  background: var(--danger);
   color: white;
   border: none;
   border-radius: 6px;
@@ -524,7 +511,7 @@ label {
 }
 
 .task-delete-btn:hover {
-  background: #dc2626;
+  background: var(--danger);
   transform: scale(1.1);
 }
 
@@ -537,10 +524,8 @@ label {
 .priority-badge {
   font-size: 0.688rem;
   font-weight: 600;
-  text-transform: uppercase;
   padding: 0.25rem 0.625rem;
   border-radius: 4px;
-  letter-spacing: 0.025em;
 }
 
 .priority-badge.high {
@@ -554,8 +539,8 @@ label {
 }
 
 .priority-badge.low {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
 }
 
 .task-due-date {
@@ -589,8 +574,8 @@ label {
 }
 
 .status-badge.upcoming {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
 }
 
 .status-badge.completed {

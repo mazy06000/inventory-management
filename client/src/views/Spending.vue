@@ -501,11 +501,11 @@ export default {
 }
 
 .stat-change.positive {
-  color: #059669;
+  color: var(--success);
 }
 
 .stat-change.negative {
-  color: #dc2626;
+  color: var(--danger);
 }
 
 .change-icon {
@@ -519,8 +519,16 @@ export default {
 
 .chart-legend {
   display: flex;
-  gap: 1.5rem;
+  /* Four legend items are wider than a phone; let them wrap under the title. */
+  flex-wrap: wrap;
+  gap: var(--space-2) 1.5rem;
   font-size: 0.875rem;
+}
+
+/* The header is a scoped global .card-header (flex row); allow the legend to drop below the title. */
+.chart-card .card-header {
+  flex-wrap: wrap;
+  gap: var(--space-3);
 }
 
 .legend-item {
@@ -536,30 +544,18 @@ export default {
   border-radius: 3px;
 }
 
-.legend-dot.procurement { background: #3b82f6; }
-.legend-dot.operational { background: #8b5cf6; }
-.legend-dot.labor { background: #10b981; }
-.legend-dot.overhead { background: #f59e0b; }
+.legend-dot.procurement { background: var(--accent); }
+.legend-dot.operational { background: var(--info); }
+.legend-dot.labor { background: var(--success); }
+.legend-dot.overhead { background: var(--warning); }
 .legend-dot.revenue-color { background: #0f172a; }
-.legend-dot.cost-color { background: #ef4444; }
+.legend-dot.cost-color { background: var(--danger); }
 
 .stats-grid-finance {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 1.5rem;
   margin-bottom: 2rem;
-}
-
-.revenue-card {
-  border-left: 4px solid #0f172a;
-}
-
-.cost-card {
-  border-left: 4px solid #ef4444;
-}
-
-.profit-card {
-  border-left: 4px solid #3b82f6;
 }
 
 .stat-meta {
@@ -601,7 +597,7 @@ export default {
 }
 
 .cost-bar {
-  background: #ef4444;
+  background: var(--danger);
 }
 
 .revenue-bar:hover, .cost-bar:hover {
@@ -629,8 +625,12 @@ export default {
   border-right: 1px solid #e2e8f0;
 }
 
+/* Twelve month columns can't fit a phone; scroll the plot area itself
+   rather than letting it widen the page. */
 .chart-area {
   flex: 1;
+  min-width: 0;
+  overflow-x: auto;
   display: flex;
   align-items: flex-end;
   justify-content: space-around;
@@ -676,10 +676,10 @@ export default {
   border-radius: 6px 6px 0 0;
 }
 
-.bar-segment.procurement { background: #3b82f6; }
-.bar-segment.operational { background: #8b5cf6; }
-.bar-segment.labor { background: #10b981; }
-.bar-segment.overhead { background: #f59e0b; }
+.bar-segment.procurement { background: var(--accent); }
+.bar-segment.operational { background: var(--info); }
+.bar-segment.labor { background: var(--success); }
+.bar-segment.overhead { background: var(--warning); }
 
 .bar-segment:hover {
   opacity: 0.8;
@@ -694,7 +694,8 @@ export default {
 
 .two-column-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+  /* min() keeps the 450px column minimum from overflowing narrow screens. */
+  grid-template-columns: repeat(auto-fit, minmax(min(450px, 100%), 1fr));
   gap: 1.75rem;
 }
 
@@ -723,7 +724,7 @@ export default {
 
 .category-amount {
   font-weight: 700;
-  color: #2563eb;
+  color: var(--accent);
   font-size: 1.125rem;
 }
 
@@ -737,7 +738,7 @@ export default {
 
 .category-bar {
   height: 100%;
-  background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+  background: var(--accent);
   border-radius: 4px;
   transition: width 0.6s ease;
 }
@@ -757,11 +758,11 @@ export default {
 }
 
 .change.positive {
-  color: #059669;
+  color: var(--success);
 }
 
 .change.negative {
-  color: #dc2626;
+  color: var(--danger);
 }
 
 .transactions-card {
@@ -792,8 +793,6 @@ export default {
   font-weight: 600;
   color: #475569;
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   border-bottom: 1px solid #e2e8f0;
 }
 
@@ -817,7 +816,7 @@ export default {
 }
 
 .transactions-table tbody tr.clickable-row:hover {
-  background: #eff6ff;
+  background: var(--accent-soft);
 }
 
 .transaction-id {
