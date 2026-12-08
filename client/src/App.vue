@@ -43,7 +43,51 @@
       </nav>
 
       <div class="sidebar-footer">
-        <LanguageSwitcher :collapsed="isCollapsed" />
+        <div class="sidebar-footer-row">
+          <LanguageSwitcher class="sidebar-footer-grow" :collapsed="isCollapsed" />
+          <!-- Stable label + aria-pressed (a toggle), title names the action for sighted users.
+               The icon shows the theme you would switch to: moon in light, sun in dark. -->
+          <button
+            class="theme-toggle"
+            type="button"
+            :aria-label="t('theme.darkMode')"
+            :aria-pressed="isDark"
+            :title="isDark ? t('theme.switchToLight') : t('theme.switchToDark')"
+            @click="toggleTheme"
+          >
+            <svg
+              v-if="isDark"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+              />
+            </svg>
+            <svg
+              v-else
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+            </svg>
+          </button>
+        </div>
         <ProfileMenu
           :collapsed="isCollapsed"
           @show-profile-details="showProfileDetails = true"
@@ -67,8 +111,17 @@
           aria-controls="app-sidebar"
           @click="onMenuClick"
         >
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-               stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <path d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
@@ -80,10 +133,7 @@
       </main>
     </div>
 
-    <ProfileDetailsModal
-      :is-open="showProfileDetails"
-      @close="showProfileDetails = false"
-    />
+    <ProfileDetailsModal :is-open="showProfileDetails" @close="showProfileDetails = false" />
 
     <TasksModal
       :is-open="showTasks"
@@ -102,6 +152,7 @@ import { useRoute } from 'vue-router'
 import { api } from './api'
 import { useAuth } from './composables/useAuth'
 import { useI18n } from './composables/useI18n'
+import { useTheme } from './composables/useTheme'
 import FilterBar from './components/FilterBar.vue'
 import ProfileMenu from './components/ProfileMenu.vue'
 import ProfileDetailsModal from './components/ProfileDetailsModal.vue'
@@ -133,6 +184,7 @@ export default {
   setup() {
     const { currentUser } = useAuth()
     const { t } = useI18n()
+    const { isDark, toggleTheme } = useTheme()
     const route = useRoute()
     const showProfileDetails = ref(false)
     const showTasks = ref(false)
@@ -141,12 +193,32 @@ export default {
     // Single source of truth for the sidebar. `icon` is an SVG path "d" string
     // (24x24 grid, Feather-style) so no icon package is needed.
     const navItems = computed(() => [
-      { to: '/', label: t('nav.overview'), icon: 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z' },
-      { to: '/inventory', label: t('nav.inventory'), icon: 'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8' },
-      { to: '/orders', label: t('nav.orders'), icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2 2 2 0 01-2 2h-2a2 2 0 01-2-2zM9 12h6M9 16h4' },
-      { to: '/spending', label: t('nav.finance'), icon: 'M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6' },
+      {
+        to: '/',
+        label: t('nav.overview'),
+        icon: 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z'
+      },
+      {
+        to: '/inventory',
+        label: t('nav.inventory'),
+        icon: 'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8'
+      },
+      {
+        to: '/orders',
+        label: t('nav.orders'),
+        icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2 2 2 0 01-2 2h-2a2 2 0 01-2-2zM9 12h6M9 16h4'
+      },
+      {
+        to: '/spending',
+        label: t('nav.finance'),
+        icon: 'M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6'
+      },
       { to: '/demand', label: t('nav.demandForecast'), icon: 'M3 17l6-6 4 4 8-8M15 7h6v6' },
-      { to: '/reports', label: t('nav.reports'), icon: 'M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V8zM14 3v5h5M8 13h8M8 17h5' }
+      {
+        to: '/reports',
+        label: t('nav.reports'),
+        icon: 'M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V8zM14 3v5h5M8 13h8M8 17h5'
+      }
     ])
 
     // A nav item is active for its own path and any nested path under it
@@ -159,9 +231,7 @@ export default {
     }
 
     // Derive the top bar title from the active nav item so it never drifts from the sidebar
-    const currentTitle = computed(
-      () => navItems.value.find(isActive)?.label ?? ''
-    )
+    const currentTitle = computed(() => navItems.value.find(isActive)?.label ?? '')
     const brandInitial = computed(() => (t('nav.companyName') || '').charAt(0))
 
     // Desktop: collapsed = 64px icon rail, persisted across reloads.
@@ -221,7 +291,8 @@ export default {
       }
     }
     const menuLabel = computed(() => {
-      if (isMobile.value) return drawerOpen.value ? t('nav.closeNavigation') : t('nav.openNavigation')
+      if (isMobile.value)
+        return drawerOpen.value ? t('nav.closeNavigation') : t('nav.openNavigation')
       return collapsed.value ? t('nav.expandSidebar') : t('nav.collapseSidebar')
     })
 
@@ -254,18 +325,18 @@ export default {
     const deleteTask = async (taskId) => {
       try {
         // Check if it's a mock task (from currentUser)
-        const isMockTask = currentUser.value.tasks.some(t => t.id === taskId)
+        const isMockTask = currentUser.value.tasks.some((t) => t.id === taskId)
 
         if (isMockTask) {
           // Remove from mock tasks
-          const index = currentUser.value.tasks.findIndex(t => t.id === taskId)
+          const index = currentUser.value.tasks.findIndex((t) => t.id === taskId)
           if (index !== -1) {
             currentUser.value.tasks.splice(index, 1)
           }
         } else {
           // Remove from API tasks
           await api.deleteTask(taskId)
-          apiTasks.value = apiTasks.value.filter(t => t.id !== taskId)
+          apiTasks.value = apiTasks.value.filter((t) => t.id !== taskId)
         }
       } catch (err) {
         console.error('Failed to delete task:', err)
@@ -275,7 +346,7 @@ export default {
     const toggleTask = async (taskId) => {
       try {
         // Check if it's a mock task (from currentUser)
-        const mockTask = currentUser.value.tasks.find(t => t.id === taskId)
+        const mockTask = currentUser.value.tasks.find((t) => t.id === taskId)
 
         if (mockTask) {
           // Toggle mock task status
@@ -283,7 +354,7 @@ export default {
         } else {
           // Toggle API task
           const updatedTask = await api.toggleTask(taskId)
-          const index = apiTasks.value.findIndex(t => t.id === taskId)
+          const index = apiTasks.value.findIndex((t) => t.id === taskId)
           if (index !== -1) {
             apiTasks.value[index] = updatedTask
           }
@@ -297,6 +368,8 @@ export default {
 
     return {
       t,
+      isDark,
+      toggleTheme,
       navItems,
       isActive,
       currentTitle,
@@ -433,7 +506,9 @@ body {
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  transition: background var(--transition), color var(--transition);
+  transition:
+    background var(--transition),
+    color var(--transition);
 }
 
 .nav-link:hover {
@@ -477,6 +552,48 @@ body {
   gap: var(--space-3);
 }
 
+/* Language switcher and theme toggle share one row; in the collapsed rail they stack */
+.sidebar-footer-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.sidebar-footer-grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.shell.collapsed .sidebar-footer-row {
+  flex-direction: column;
+}
+
+/* Matches the language button so the footer controls read as one set */
+.theme-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  padding: var(--space-2);
+  background: transparent;
+  border: 1px solid var(--board-rule);
+  border-radius: var(--radius-md);
+  color: var(--board-muted);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.theme-toggle:hover {
+  background: var(--board-deep);
+  border-color: var(--board-muted);
+  color: var(--board-text);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
 .main {
   flex: 1;
   margin-left: var(--sidebar-w);
@@ -518,7 +635,9 @@ body {
   border-radius: var(--radius-md);
   color: var(--text-muted);
   cursor: pointer;
-  transition: background var(--transition), color var(--transition);
+  transition:
+    background var(--transition),
+    color var(--transition);
 }
 
 .menu-btn:hover {
@@ -653,10 +772,18 @@ body {
   vertical-align: 1px;
 }
 
-.stat-card.warning .stat-label::before { background: var(--warning); }
-.stat-card.success .stat-label::before { background: var(--success); }
-.stat-card.danger .stat-label::before { background: var(--danger); }
-.stat-card.info .stat-label::before { background: var(--info); }
+.stat-card.warning .stat-label::before {
+  background: var(--warning);
+}
+.stat-card.success .stat-label::before {
+  background: var(--success);
+}
+.stat-card.danger .stat-label::before {
+  background: var(--danger);
+}
+.stat-card.info .stat-label::before {
+  background: var(--info);
+}
 
 .card {
   background: var(--bg-surface);
@@ -720,7 +847,8 @@ tbody tr:hover {
   background: var(--bg-app);
 }
 
-/* Soft tinted badges: tinted background, darkened text of the same hue for contrast */
+/* Soft tinted badges: tinted background, text of the same hue pushed toward --ink-mix
+   (darker in light theme, lighter in dark theme) for contrast */
 .badge {
   display: inline-block;
   padding: 2px var(--space-3);
@@ -734,27 +862,27 @@ tbody tr:hover {
 .badge.success,
 .badge.increasing {
   background: var(--success-soft);
-  color: color-mix(in srgb, var(--success) 70%, black);
+  color: color-mix(in srgb, var(--success) 70%, var(--ink-mix));
 }
 
 .badge.warning,
 .badge.medium {
   background: var(--warning-soft);
-  color: color-mix(in srgb, var(--warning) 65%, black);
+  color: color-mix(in srgb, var(--warning) 65%, var(--ink-mix));
 }
 
 .badge.danger,
 .badge.decreasing,
 .badge.high {
   background: var(--danger-soft);
-  color: color-mix(in srgb, var(--danger) 70%, black);
+  color: color-mix(in srgb, var(--danger) 70%, var(--ink-mix));
 }
 
 .badge.info,
 .badge.low,
 .badge.stable {
   background: var(--info-soft);
-  color: color-mix(in srgb, var(--info) 70%, black);
+  color: color-mix(in srgb, var(--info) 70%, var(--ink-mix));
 }
 
 .loading {
@@ -766,8 +894,8 @@ tbody tr:hover {
 
 .error {
   background: var(--danger-soft);
-  border: 1px solid color-mix(in srgb, var(--danger) 25%, white);
-  color: color-mix(in srgb, var(--danger) 70%, black);
+  border: 1px solid color-mix(in srgb, var(--danger) 25%, var(--bg-surface));
+  color: color-mix(in srgb, var(--danger) 70%, var(--ink-mix));
   padding: var(--space-4);
   border-radius: var(--radius-md);
   margin: var(--space-4) 0;

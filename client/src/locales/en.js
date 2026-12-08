@@ -15,6 +15,11 @@ export default {
     expandSidebar: 'Expand sidebar',
     collapseSidebar: 'Collapse sidebar'
   },
+  theme: {
+    darkMode: 'Dark mode',
+    switchToDark: 'Switch to dark theme',
+    switchToLight: 'Switch to light theme'
+  },
 
   // Dashboard
   dashboard: {

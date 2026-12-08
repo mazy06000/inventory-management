@@ -3,40 +3,60 @@
    one family (Archivo) used at two widths, signal yellow only as small markers. */
 :root {
   /* Spacing: 4px base */
-  --space-1: 4px;   --space-2: 8px;   --space-3: 12px;  --space-4: 16px;
-  --space-5: 20px;  --space-6: 24px;  --space-8: 32px;  --space-10: 40px;  --space-12: 48px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
 
   /* Radius: small and flat. Nothing bigger than 6px. */
-  --radius-sm: 3px;  --radius-md: 3px;  --radius-lg: 6px;  --radius-full: 999px;
+  --radius-sm: 3px;
+  --radius-md: 3px;
+  --radius-lg: 6px;
+  --radius-full: 999px;
 
   /* Surfaces and text */
-  --bg-app: #ECEEE9;          /* anti-static foam */
-  --bg-surface: #FBFBF8;      /* panels */
-  --bg-subtle: #E4E8E2;       /* hover, table header */
-  --border: #D5DAD3;
-  --border-strong: #B9C1B8;
-  --text: #17201C;
-  --text-muted: #5B6A63;
-  --text-faint: #8A978F;
+  --bg-app: #eceee9; /* anti-static foam */
+  --bg-surface: #fbfbf8; /* panels */
+  --bg-subtle: #e4e8e2; /* hover, table header */
+  --border: #d5dad3;
+  --border-strong: #b9c1b8;
+  --text: #17201c;
+  --text-muted: #5b6a63;
+  --text-faint: #8a978f;
 
   /* Board: sidebar and primary fills */
-  --board: #17332B;
-  --board-deep: #0F2620;
-  --board-text: #E4EAE5;
-  --board-muted: #9DB0A6;
+  --board: #17332b;
+  --board-deep: #0f2620;
+  --board-text: #e4eae5;
+  --board-muted: #9db0a6;
   --board-rule: rgba(228, 234, 229, 0.14);
-  --signal: #F2B705;          /* markers only, never text on light */
+  --signal: #f2b705; /* markers only, never text on light */
 
   /* Accent on light surfaces */
-  --accent: #1F5A49;
-  --accent-hover: #17463A;
-  --accent-soft: #E3ECE7;
+  --accent: #1f5a49;
+  --accent-hover: #17463a;
+  --accent-soft: #e3ece7;
 
   /* Status: muted, readable on foam */
-  --success: #2F7D4F;  --success-soft: #DCEBDD;
-  --info: #2E5E8C;     --info-soft: #DCE6F0;
-  --warning: #B87B00;  --warning-soft: #F6E7BF;
-  --danger: #B3392F;   --danger-soft: #F3D9D5;
+  --success: #2f7d4f;
+  --success-soft: #dcebdd;
+  --info: #2e5e8c;
+  --info-soft: #dce6f0;
+  --warning: #b87b00;
+  --warning-soft: #f6e7bf;
+  --danger: #b3392f;
+  --danger-soft: #f3d9d5;
+
+  /* Foreground for text/icons sitting on a saturated fill (accent or status colour) */
+  --on-fill: #ffffff;
+  /* What soft badges mix their status colour toward to get readable text:
+     darker on light surfaces, lighter on dark ones (see .badge in App.vue) */
+  --ink-mix: black;
 
   /* Elevation: only for things that float (menus, modals, drawer) */
   --shadow-sm: none;
@@ -46,7 +66,12 @@
   /* Type: Archivo variable. Headings use the condensed width, body the normal width. */
   --font: 'Archivo Variable', 'Archivo', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-display-stretch: 82%;
-  --text-xs: 12px;  --text-sm: 13px;  --text-base: 14px;  --text-lg: 16px;  --text-xl: 20px;  --text-2xl: 26px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 26px;
 
   /* Layout */
   --sidebar-width: 240px;
@@ -57,15 +82,57 @@
 
   /* Stacking: dropdowns < sidebar chrome < modals */
   --z-topbar: 30;
-  --z-scrim: 35;     /* mobile drawer backdrop: above the top bar, below the drawer */
+  --z-scrim: 35; /* mobile drawer backdrop: above the top bar, below the drawer */
   --z-sidebar: 40;
   --z-dropdown: 1000;
   --z-modal: 2000;
 }
 
+/* Dark theme. Set by useTheme() on <html data-theme="dark">.
+   Same solder-mask identity, just at night: dark green-greys instead of foam, no pure black.
+   Only colour tokens change; spacing, type and layout are shared with light.
+   Contrast (WCAG): --text on --bg-surface 13.3:1, --text-muted 7.6:1, --text-faint 4.9:1,
+   --accent 7.7:1; --on-fill on every accent/status fill is 6.5:1 or better.
+   The board (sidebar) tokens are already dark and are left alone. */
+:root[data-theme='dark'] {
+  color-scheme: dark; /* native scrollbars, form controls and date pickers */
+
+  --bg-app: #111a17;
+  --bg-surface: #18231f;
+  --bg-subtle: #21302a;
+  --border: #2c3c36;
+  --border-strong: #42554d;
+  --text: #e4ebe6;
+  --text-muted: #a6b5ad;
+  --text-faint: #82918a;
+
+  /* Accent is lightened so it reads as text on dark surfaces; fills carry dark ink (--on-fill) */
+  --accent: #6cc4a1;
+  --accent-hover: #8ad3b5;
+  --accent-soft: #1d3a30;
+
+  --success: #62bd85;
+  --success-soft: #1b3626;
+  --info: #79aadb;
+  --info-soft: #1a2c3d;
+  --warning: #e2ac3a;
+  --warning-soft: #3a2f14;
+  --danger: #eb7c70;
+  --danger-soft: #3f2320;
+
+  --on-fill: #0e1a16;
+  --ink-mix: white;
+
+  /* Shadows need more opacity to register against a dark page */
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.6);
+}
+
 /* Condensed bold face for headings and big numbers, like stencilled bin labels */
 .display,
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   font-stretch: var(--font-display-stretch);
 }
 
