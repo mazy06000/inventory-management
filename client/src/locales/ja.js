@@ -15,6 +15,11 @@ export default {
     expandSidebar: 'サイドバーを展開',
     collapseSidebar: 'サイドバーを折りたたむ'
   },
+  theme: {
+    darkMode: 'ダークモード',
+    switchToDark: 'ダークテーマに切り替え',
+    switchToLight: 'ライトテーマに切り替え'
+  },
 
   // Dashboard
   dashboard: {

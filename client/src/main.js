@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import '@fontsource-variable/archivo/wdth.css'
 import './styles/tokens.css'
+import { initTheme } from './composables/useTheme'
 import App from './App.vue'
 import Dashboard from './views/Dashboard.vue'
 import Inventory from './views/Inventory.vue'
@@ -21,6 +22,10 @@ const router = createRouter({
     { path: '/reports', component: Reports }
   ]
 })
+
+// Apply the saved (or OS-preferred) theme to <html> before mounting. Doing it in a
+// component's onMounted would render one frame with the light tokens first.
+initTheme()
 
 const app = createApp(App)
 app.use(router)
