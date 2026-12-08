@@ -1,6 +1,12 @@
 <template>
   <div class="shell" :class="{ collapsed: isCollapsed }">
-    <aside id="app-sidebar" class="sidebar" :class="{ open: drawerOpen }">
+    <!-- On mobile the closed drawer is off-canvas; inert keeps its links out of the Tab order -->
+    <aside
+      id="app-sidebar"
+      class="sidebar"
+      :class="{ open: drawerOpen }"
+      :inert="(isMobile && !drawerOpen) || undefined"
+    >
       <div class="sidebar-brand">
         <span class="brand-mark" aria-hidden="true">{{ brandInitial }}</span>
         <div class="brand-text">
@@ -9,14 +15,16 @@
         </div>
       </div>
 
-      <nav class="sidebar-nav" aria-label="Main navigation">
+      <nav class="sidebar-nav" :aria-label="t('nav.mainNavigation')">
         <router-link
           v-for="item in navItems"
           :key="item.to"
           :to="item.to"
           class="nav-link"
+          :class="{ active: isActive(item) }"
+          :aria-current="isActive(item) ? 'page' : undefined"
           :title="isCollapsed ? item.label : undefined"
-          @click="drawerOpen = false"
+          @click="closeDrawer"
         >
           <svg
             class="nav-icon"
@@ -45,11 +53,13 @@
     </aside>
 
     <!-- Scrim only exists while the mobile drawer is open; clicking it closes the drawer -->
-    <div v-if="drawerOpen" class="scrim" @click="drawerOpen = false"></div>
+    <div v-if="drawerOpen" class="scrim" @click="closeDrawer"></div>
 
-    <div class="main">
+    <!-- While the drawer is open the page behind it is inert, which traps focus in the drawer -->
+    <div class="main" :inert="drawerOpen || undefined">
       <header class="topbar">
         <button
+          ref="menuBtn"
           class="menu-btn"
           type="button"
           :aria-label="menuLabel"
@@ -87,7 +97,7 @@
 </template>
 
 <script>
-import { ref, onMounted, onBeforeUnmount, computed, watch } from 'vue'
+import { ref, onMounted, onBeforeUnmount, computed, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from './api'
 import { useAuth } from './composables/useAuth'
@@ -139,9 +149,18 @@ export default {
       { to: '/reports', label: t('nav.reports'), icon: 'M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V8zM14 3v5h5M8 13h8M8 17h5' }
     ])
 
+    // A nav item is active for its own path and any nested path under it
+    // (e.g. /orders/123), ignoring a trailing slash. '/' only matches itself,
+    // otherwise Overview would be active on every page.
+    const isActive = (item) => {
+      const path = route.path.replace(/\/+$/, '') || '/'
+      if (item.to === '/') return path === '/'
+      return path === item.to || path.startsWith(item.to + '/')
+    }
+
     // Derive the top bar title from the active nav item so it never drifts from the sidebar
     const currentTitle = computed(
-      () => navItems.value.find(item => item.to === route.path)?.label ?? ''
+      () => navItems.value.find(isActive)?.label ?? ''
     )
     const brandInitial = computed(() => (t('nav.companyName') || '').charAt(0))
 
@@ -164,26 +183,46 @@ export default {
       isMobile.value = event.matches
       if (!event.matches) drawerOpen.value = false // drawer is meaningless on desktop
     }
+    const menuBtn = ref(null)
+
+    // Closing the drawer hands focus back to the menu button; otherwise focus
+    // would be left on a link that just became inert.
+    const closeDrawer = () => {
+      if (!drawerOpen.value) return
+      drawerOpen.value = false
+      nextTick(() => menuBtn.value?.focus())
+    }
+    // Opening moves focus into the drawer (to the first link) so keyboard users land in it
+    watch(drawerOpen, (open) => {
+      if (open) nextTick(() => document.querySelector('#app-sidebar .nav-link')?.focus())
+    })
+    const onKeydown = (event) => {
+      if (event.key === 'Escape' && drawerOpen.value) closeDrawer()
+    }
+
     onMounted(() => {
       mediaQuery = window.matchMedia(MOBILE_QUERY)
       isMobile.value = mediaQuery.matches
       mediaQuery.addEventListener('change', onMediaChange)
+      window.addEventListener('keydown', onKeydown)
     })
     onBeforeUnmount(() => {
       if (mediaQuery) mediaQuery.removeEventListener('change', onMediaChange)
+      window.removeEventListener('keydown', onKeydown)
     })
 
     // One top bar button: opens the drawer on mobile, toggles the rail on desktop
     const onMenuClick = () => {
       if (isMobile.value) {
-        drawerOpen.value = !drawerOpen.value
+        if (drawerOpen.value) closeDrawer()
+        else drawerOpen.value = true
       } else {
         collapsed.value = !collapsed.value
       }
     }
     const menuLabel = computed(() => {
-      if (isMobile.value) return drawerOpen.value ? 'Close navigation' : 'Open navigation'
-      return collapsed.value ? 'Expand sidebar' : 'Collapse sidebar'
+      if (isMobile.value) return drawerOpen.value ? t('nav.closeNavigation') : t('nav.openNavigation')
+      return collapsed.value ? t('nav.expandSidebar') : t('nav.collapseSidebar')
     })
 
     // Template and children collapse only on desktop; the mobile drawer is always full width
@@ -259,7 +298,10 @@ export default {
     return {
       t,
       navItems,
+      isActive,
       currentTitle,
+      menuBtn,
+      closeDrawer,
       brandInitial,
       isCollapsed,
       isMobile,
@@ -399,15 +441,15 @@ body {
   color: var(--board-text);
 }
 
-/* router-link adds this class for the exact active route.
+/* `.active` comes from isActive() so nested routes keep their item highlighted.
    The yellow tick sits inside the item's left edge: .sidebar-nav scrolls (overflow), which would
    clip a tick positioned out in the sidebar padding. */
-.nav-link.router-link-exact-active {
+.nav-link.active {
   background: var(--board-deep);
   color: #fff;
 }
 
-.nav-link.router-link-exact-active::before {
+.nav-link.active::before {
   content: '';
   position: absolute;
   left: 0;
@@ -536,7 +578,7 @@ body {
     position: fixed;
     inset: 0;
     background: rgba(15, 38, 32, 0.5);
-    z-index: 35;
+    z-index: var(--z-scrim);
   }
 
   .main {
@@ -682,7 +724,7 @@ tbody tr:hover {
 .badge {
   display: inline-block;
   padding: 2px var(--space-3);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   font-size: var(--text-xs);
   font-weight: 600;
   background: var(--bg-subtle);
