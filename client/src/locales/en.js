@@ -306,6 +306,7 @@ export default {
 
   // Tasks Modal
   tasks: {
+    addFailed: 'Could not add the task. Please try again.',
     title: 'My Tasks',
     taskTitle: 'Task Title',
     taskTitlePlaceholder: 'Enter task title...',

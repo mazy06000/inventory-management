@@ -5,7 +5,7 @@
         <div class="modal-container tasks-modal-container" @click.stop>
           <div class="modal-header">
             <h3 class="modal-title">{{ t('tasks.title') }}</h3>
-            <button class="close-button" @click="close">
+            <button class="close-button" :aria-label="t('profileDetails.close')" @click="close">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                 <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
               </svg>
@@ -14,6 +14,7 @@
 
           <div class="modal-body">
             <!-- Add Task Form -->
+            <p v-if="error" class="task-error" role="alert">{{ error }}</p>
             <div class="task-form">
               <div class="form-row">
                 <div class="form-group flex-1">
@@ -132,6 +133,11 @@ export default {
     tasks: {
       type: Array,
       default: () => []
+    },
+    // Message shown when the last add-task request failed
+    error: {
+      type: String,
+      default: ''
     }
   },
   emits: ['close', 'add-task', 'delete-task', 'toggle-task'],
@@ -154,16 +160,19 @@ export default {
 
     const handleAddTask = () => {
       if (newTask.value.title.trim() && newTask.value.dueDate) {
+        // Only reset the form once the parent confirms the task was created,
+        // so a failed request does not discard what the user typed.
         emit('add-task', {
           title: newTask.value.title.trim(),
           priority: newTask.value.priority,
           dueDate: newTask.value.dueDate
+        }, () => {
+          newTask.value = {
+            title: '',
+            priority: 'medium',
+            dueDate: ''
+          }
         })
-        newTask.value = {
-          title: '',
-          priority: 'medium',
-          dueDate: ''
-        }
       }
     }
 
@@ -336,6 +345,15 @@ export default {
 }
 
 /* Task Form */
+.task-error {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
 .task-form {
   background: var(--bg-app);
   border-radius: var(--radius-lg);

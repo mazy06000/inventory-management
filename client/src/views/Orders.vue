@@ -105,11 +105,18 @@ export default {
       getCurrentFilters
     } = useFilters()
 
+    // Bug fix: error was never cleared after a successful reload (table stayed hidden),
+    // and a slow earlier response could overwrite a newer one. latestRequestId makes
+    // only the most recent load apply its result.
+    let latestRequestId = 0
     const loadOrders = async () => {
+      const requestId = ++latestRequestId
       try {
         loading.value = true
+        error.value = null
         const filters = getCurrentFilters()
         const fetchedOrders = await api.getOrders(filters)
+        if (requestId !== latestRequestId) return
 
         // Sort orders by order_date (earliest first)
         orders.value = fetchedOrders.sort((a, b) => {
@@ -118,9 +125,10 @@ export default {
           return dateA - dateB
         })
       } catch (err) {
+        if (requestId !== latestRequestId) return
         error.value = 'Failed to load orders: ' + err.message
       } finally {
-        loading.value = false
+        if (requestId === latestRequestId) loading.value = false
       }
     }
 

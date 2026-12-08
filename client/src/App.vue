@@ -139,6 +139,7 @@
       :is-open="showTasks"
       :tasks="tasks"
       @close="showTasks = false"
+      :error="taskError"
       @add-task="addTask"
       @delete-task="deleteTask"
       @toggle-task="toggleTask"
@@ -312,13 +313,20 @@ export default {
       }
     }
 
-    const addTask = async (taskData) => {
+    // Bug fix: failures used to be swallowed (console.error only) and the modal cleared the
+    // user's input before the request finished. Now the modal passes an onSuccess callback
+    // (clears the form only when the task was really created) and shows taskError otherwise.
+    const taskError = ref('')
+    const addTask = async (taskData, onSuccess) => {
+      taskError.value = ''
       try {
         const newTask = await api.createTask(taskData)
         // Add new task to the beginning of the array
         apiTasks.value.unshift(newTask)
+        if (typeof onSuccess === 'function') onSuccess()
       } catch (err) {
         console.error('Failed to add task:', err)
+        taskError.value = t('tasks.addFailed')
       }
     }
 
@@ -370,6 +378,7 @@ export default {
       t,
       isDark,
       toggleTheme,
+      taskError,
       navItems,
       isActive,
       currentTitle,

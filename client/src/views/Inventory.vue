@@ -149,19 +149,28 @@ export default {
       })
     })
 
+    // Bug fix: error was never cleared after a successful reload (table stayed hidden),
+    // and a slow earlier response could overwrite a newer one. latestRequestId makes
+    // only the most recent load apply its result.
+    let latestRequestId = 0
     const loadInventory = async () => {
+      const requestId = ++latestRequestId
       try {
         loading.value = true
+        error.value = null
         const filters = getCurrentFilters()
         // Inventory doesn't support month/status filters, only warehouse and category
-        items.value = await api.getInventory({
+        const data = await api.getInventory({
           warehouse: filters.warehouse,
           category: filters.category
         })
+        if (requestId !== latestRequestId) return
+        items.value = data
       } catch (err) {
+        if (requestId !== latestRequestId) return
         error.value = 'Failed to load inventory: ' + err.message
       } finally {
-        loading.value = false
+        if (requestId === latestRequestId) loading.value = false
       }
     }
 
