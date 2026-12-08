@@ -242,6 +242,7 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 1.5rem;
   padding: 1.25rem 1.5rem;
   border-bottom: 1px solid #e2e8f0;
@@ -258,7 +259,8 @@ export default {
   position: relative;
   display: flex;
   align-items: center;
-  min-width: 300px;
+  /* Fixed 300px minimum overflowed phones; cap it at the available width. */
+  min-width: min(300px, 100%);
 }
 
 .search-icon {
@@ -274,7 +276,7 @@ export default {
   width: 100%;
   padding: 0.5rem 2.5rem 0.5rem 2.5rem;
   border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   font-size: 0.875rem;
   color: #0f172a;
   background: #f8fafc;
@@ -283,9 +285,9 @@ export default {
 
 .search-input:focus {
   outline: none;
-  border-color: #3b82f6;
+  border-color: var(--accent);
   background: white;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 0 2px var(--accent-soft), 0 0 0 3px var(--accent);
 }
 
 .search-input::placeholder {
@@ -325,7 +327,7 @@ export default {
 }
 
 .error {
-  color: #ef4444;
+  color: var(--danger);
 }
 
 .clickable-row {
@@ -334,6 +336,6 @@ export default {
 }
 
 .clickable-row:hover {
-  background: #eff6ff !important;
+  background: var(--accent-soft) !important;
 }
 </style>
