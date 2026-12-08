@@ -139,9 +139,15 @@ export default {
       return allForecasts.value.filter(f => validSkus.has(f.item_sku))
     })
 
+    // Bug fix: error was never cleared after a successful reload (table stayed hidden),
+    // and a slow earlier response could overwrite a newer one. latestRequestId makes
+    // only the most recent load apply its result.
+    let latestRequestId = 0
     const loadForecasts = async () => {
+      const requestId = ++latestRequestId
       try {
         loading.value = true
+        error.value = null
         const filters = getCurrentFilters()
 
         const [forecastsData, inventoryData] = await Promise.all([
@@ -152,12 +158,14 @@ export default {
           })
         ])
 
+        if (requestId !== latestRequestId) return
         allForecasts.value = forecastsData
         inventoryItems.value = inventoryData
       } catch (err) {
+        if (requestId !== latestRequestId) return
         error.value = 'Failed to load demand forecasts: ' + err.message
       } finally {
-        loading.value = false
+        if (requestId === latestRequestId) loading.value = false
       }
     }
 

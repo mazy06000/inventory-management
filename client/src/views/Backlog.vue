@@ -108,9 +108,15 @@ export default {
       return allBacklogItems.value.filter(b => validSkus.has(b.item_sku))
     })
 
+    // Bug fix: error was never cleared after a successful reload (table stayed hidden),
+    // and a slow earlier response could overwrite a newer one. latestRequestId makes
+    // only the most recent load apply its result.
+    let latestRequestId = 0
     const loadBacklog = async () => {
+      const requestId = ++latestRequestId
       try {
         loading.value = true
+        error.value = null
         const filters = getCurrentFilters()
 
         const [backlogData, inventoryData] = await Promise.all([
@@ -121,12 +127,14 @@ export default {
           })
         ])
 
+        if (requestId !== latestRequestId) return
         allBacklogItems.value = backlogData
         inventoryItems.value = inventoryData
       } catch (err) {
+        if (requestId !== latestRequestId) return
         error.value = 'Failed to load backlog: ' + err.message
       } finally {
-        loading.value = false
+        if (requestId === latestRequestId) loading.value = false
       }
     }
 

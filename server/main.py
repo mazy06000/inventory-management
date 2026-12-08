@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
@@ -119,6 +119,17 @@ class CreatePurchaseOrderRequest(BaseModel):
     unit_cost: float
     expected_delivery_date: str
     notes: Optional[str] = None
+
+class CreateTaskRequest(BaseModel):
+    # Fields mirror the client's task shape (camelCase dueDate) so TasksModal can post it unchanged.
+    title: str = Field(min_length=1, max_length=200)
+    priority: str = Field(default="medium", pattern="^(low|medium|high)$")
+    dueDate: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+# In-memory task store. The client's built-in demo tasks use ids 1-4, so API tasks
+# start at 1000 to avoid id collisions (App.vue tells the two kinds apart by id).
+tasks: list = []
+_next_task_id = 1000
 
 # API endpoints
 @app.get("/")
@@ -303,6 +314,36 @@ def get_monthly_trends():
     result = list(months.values())
     result.sort(key=lambda x: x['month'])
     return result
+
+# Task endpoints: previously missing, so the client's /tasks calls always 404'd
+# (task creation failed silently on every attempt).
+@app.get("/api/tasks")
+def get_tasks():
+    return tasks
+
+@app.post("/api/tasks", status_code=201)
+def create_task(req: CreateTaskRequest):
+    global _next_task_id
+    task = {"id": _next_task_id, "title": req.title.strip(), "priority": req.priority,
+            "dueDate": req.dueDate, "status": "pending"}
+    _next_task_id += 1
+    tasks.insert(0, task)  # newest first, matching the client's ordering
+    return task
+
+@app.delete("/api/tasks/{task_id}")
+def delete_task(task_id: int):
+    for i, t in enumerate(tasks):
+        if t["id"] == task_id:
+            return tasks.pop(i)
+    raise HTTPException(status_code=404, detail="Task not found")
+
+@app.patch("/api/tasks/{task_id}")
+def toggle_task(task_id: int):
+    for t in tasks:
+        if t["id"] == task_id:
+            t["status"] = "completed" if t["status"] == "pending" else "pending"
+            return t
+    raise HTTPException(status_code=404, detail="Task not found")
 
 if __name__ == "__main__":
     import uvicorn
